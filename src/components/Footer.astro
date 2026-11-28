@@ -1,0 +1,178 @@
+---
+import BrandMark from './BrandMark.astro';
+import LangSwitch from './LangSwitch.astro';
+import { buildPath, getDictionary, type Lang } from '../i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  pathname: string;
+}
+
+const { lang, pathname } = Astro.props;
+const dict = getDictionary(lang);
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand-col">
+      <a class="footer-brand-link" href={buildPath(lang)} aria-label="Basitix">
+        <BrandMark lang={lang} variant="stacked" inverse width={150} />
+      </a>
+      <p class="footer-tagline">{dict.footer.tagline}</p>
+      <p class="footer-email">
+        <a href="mailto:sief232mohamed@gmail.com">sief232mohamed@gmail.com</a>
+      </p>
+      <p class="footer-email">
+        <a href="tel:010208899551" dir="ltr">010208899551</a>
+      </p>
+      <div class="footer-lang">
+        <LangSwitch lang={lang} pathname={pathname} />
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h2>{dict.footer.productsHeading}</h2>
+      <ul>
+        <li><a href={buildPath(lang, 'products/pos')}>Basitix POS</a></li>
+        <li><a href={buildPath(lang, 'products/crm')}>Basitix CRM</a></li>
+        <li><a href={buildPath(lang, 'products/sentry')}>Basitix Sentry</a></li>
+        <li><a href={buildPath(lang, 'products/press')}>Basitix Press</a></li>
+        <li><a href={buildPath(lang, 'open-source')}>{dict.nav.openSource}</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>{dict.footer.resourcesHeading}</h2>
+      <ul>
+        <li><a href={buildPath(lang, 'docs')}>{dict.nav.docs}</a></li>
+        <li><a href={buildPath(lang, 'blog')}>{dict.nav.blog}</a></li>
+        <li><a href={buildPath(lang, 'changelog')}>{dict.nav.changelog}</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>{dict.footer.companyHeading}</h2>
+      <ul>
+        <li><a href={buildPath(lang, 'about')}>{dict.nav.about}</a></li>
+        <li><a href={buildPath(lang, 'contact')}>{dict.nav.contact}</a></li>
+        <li><a href={buildPath(lang, 'privacy')}>{dict.footer.privacy}</a></li>
+        <li><a href={buildPath(lang, 'terms')}>{dict.footer.terms}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>{dict.footer.rights}</p>
+    <div class="footer-socials" aria-label="Social links">
+      <a href="https://github.com/Basitix" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/company/basitix" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://x.com/basitix" rel="noopener noreferrer">X</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--inverse-bg);
+    color: var(--inverse-muted);
+    padding-block: var(--space-16) var(--space-8);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+
+  .footer-brand-link {
+    display: inline-flex;
+    margin-bottom: var(--space-4);
+  }
+
+  .site-footer p {
+    color: var(--inverse-muted);
+  }
+
+  .footer-tagline {
+    max-width: 34ch;
+    font-size: var(--fs-small);
+    margin-bottom: var(--space-3);
+  }
+
+  .footer-email {
+    font-size: var(--fs-small);
+    margin-bottom: var(--space-3);
+  }
+
+  .site-footer a {
+    color: var(--inverse-muted);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    color: var(--inverse-text);
+  }
+
+  .footer-col h2 {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    color: var(--inverse-text);
+    letter-spacing: 0;
+    margin-bottom: var(--space-3);
+  }
+
+  html[lang='ar'] .footer-col h2 {
+    font-size: var(--fs-small);
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--fs-small);
+  }
+
+  .footer-bottom {
+    margin-top: var(--space-10);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--fs-small);
+  }
+
+  .footer-socials {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .footer-socials a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,190 @@
+---
+import { buildPath, getDictionary, type Lang } from '../i18n/utils';
+import { NODES } from '../content/nodes';
+import coresEn from '../content/cores.en.json';
+
+export interface Props {
+  lang: Lang;
+  showHeading?: boolean;
+}
+
+const { lang, showHeading = true } = Astro.props;
+const dict = getDictionary(lang);
+const coreNameMap = Object.fromEntries(coresEn.map((c) => [c.id, c.name]));
+const allCoreIds = ['logic', 'memory', 'comms', 'canvas', 'input', 'flow', 'pulse'] as const;
+---
+
+<div id="nodes-index" class="nodes-block" data-nodes-filter-root>
+  {showHeading && (
+    <div class="nodes-header">
+      <div>
+        <h2>{dict.home.nodesHeading}</h2>
+        <p>{dict.home.nodesSub}</p>
+      </div>
+      <a class="nodes-all-link" href={buildPath(lang, 'nodes')}>
+        <span>{dict.home.viewAllNodes}</span>
+        <span class="dir-icon" aria-hidden="true">→</span>
+      </a>
+    </div>
+  )}
+
+  <div class="nodes-tabs" role="group" aria-label={dict.home.nodesHeading}>
+    <button type="button" class="node-tab is-selected" data-core-filter="all" aria-pressed="true">
+      {dict.home.filterAll}
+    </button>
+    {allCoreIds.map((coreId) => (
+      <button type="button" class="node-tab" data-core-filter={coreId} aria-pressed="false">
+        {coreNameMap[coreId].replace(' Core', '')}
+      </button>
+    ))}
+  </div>
+
+  <ul class="nodes-index">
+    {NODES.map((node) => {
+      const copy = node[lang];
+      return (
+        <li
+          class="node-row"
+          data-node-core={node.core}
+          data-node-secondary={node.secondaryCore || ''}
+        >
+          <a class="node-row-link" href={buildPath(lang, `nodes/${node.slug}`)}>
+            <span class="node-row-name">{copy.name}</span>
+            <span class="node-row-desc">{copy.shortDesc}</span>
+            <span class="node-row-meta">
+              {coreNameMap[node.core].replace(' Core', '')} · {copy.platform}
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<style>
+  .nodes-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .nodes-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .nodes-header h2 {
+    margin-bottom: var(--space-3);
+  }
+
+  .nodes-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .nodes-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .node-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-badge);
+    padding-inline: var(--space-4);
+    min-height: 44px;
+    font-family: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
+    color: var(--text-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast) var(--ease),
+      border-color var(--duration-fast) var(--ease),
+      background-color var(--duration-fast) var(--ease);
+  }
+
+  .node-tab:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .node-tab.is-selected {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--inverse-text);
+  }
+
+  .nodes-index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .node-row[hidden] {
+    display: none;
+  }
+
+  .node-row-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-base) var(--ease),
+      box-shadow var(--duration-base) var(--ease);
+  }
+
+  .node-row-link:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .node-row-name {
+    font-size: var(--fs-body);
+    font-weight: var(--weight-semibold);
+    color: var(--ink);
+  }
+
+  .node-row-desc {
+    font-size: var(--fs-small);
+    color: var(--text-2);
+    flex: 1;
+  }
+
+  .node-row-meta {
+    font-size: var(--text-2xs);
+    color: var(--text-muted);
+    padding-top: var(--space-2);
+  }
+
+  @media (max-width: 1024px) {
+    .nodes-index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .nodes-index {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

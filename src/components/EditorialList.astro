@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { EditorialEntry } from '../content/editorial';
+import {
+  SITE_URL,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  section: 'docs' | 'blog' | 'changelog';
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  entries: EditorialEntry[];
+}
+
+const { lang, section, title, description, heading, intro, entries } = Astro.props;
+const dict = getDictionary(lang);
+const pathname = buildPath(lang, section);
+const readMore = lang === 'ar' ? 'اقرأ المزيد' : 'Read entry';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: heading,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container-narrow">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: heading },
+      ]}
+    />
+
+    <header class="editorial-head">
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+    </header>
+
+    <ul class="editorial-list">
+      {entries.map((entry) => {
+        const copy = entry[lang];
+        return (
+          <li class="card editorial-item">
+            <time class="mono entry-date" datetime={entry.date}>{entry.date}</time>
+            <h2>
+              <a href={buildPath(lang, `${section}/${entry.slug}`)}>{copy.title}</a>
+            </h2>
+            <p>{copy.summary}</p>
+            <a class="entry-more" href={buildPath(lang, `${section}/${entry.slug}`)}>
+              <span>{readMore}</span>
+              <span class="dir-icon" aria-hidden="true">→</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .editorial-head {
+    padding-block: var(--space-6) var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .editorial-head h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .editorial-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .editorial-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .entry-date {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .editorial-item h2 {
+    font-size: var(--text-xl);
+  }
+
+  .editorial-item h2 a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .editorial-item h2 a:hover {
+    color: var(--accent-link);
+    text-decoration: underline;
+  }
+
+  .entry-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .entry-more:hover {
+    text-decoration: underline;
+  }
+</style>

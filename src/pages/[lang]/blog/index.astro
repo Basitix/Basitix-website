@@ -1,0 +1,26 @@
+---
+import EditorialList from '../../../components/EditorialList.astro';
+import { BLOG_ENTRIES } from '../../../content/editorial';
+import { SUPPORTED_LANGS, type Lang } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const isAr = lang === 'ar';
+---
+
+<EditorialList
+  lang={lang}
+  section="blog"
+  title={isAr ? 'مدونة بسيطكس (Basitix) — مقالات الهندسة والمنتجات' : 'Basitix Blog — Engineering & Product Notes'}
+  description={isAr
+    ? 'مقالات فريق بسيطكس (Basitix) حول تصميم الأنظمة المعيارية وبناء برمجيات عربية وإنجليزية سريعة.'
+    : 'Notes from the Basitix engineering team on modular software architecture, performance, and bilingual product design.'}
+  heading={isAr ? 'مدونة بسيطكس' : 'Basitix Blog'}
+  intro={isAr
+    ? 'ملاحظات هندسية ومعمارية من فريق بسيطكس حول بناء برمجيات واضحة ومستقرة.'
+    : 'Engineering and architecture notes from the Basitix team.'}
+  entries={BLOG_ENTRIES}
+/>

@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildPath, getDictionary } from '../i18n/utils';
+
+const dict = getDictionary('ar');
+---
+
+<BaseLayout
+  lang="ar"
+  title={dict.notFound.title}
+  description="الصفحة غير موجودة (404) — Page not found on Basitix."
+  pathname="/404/"
+  noIndex={true}
+  isNotFound={true}
+>
+  <section class="not-found-section">
+    <div class="container-narrow">
+      <div class="card not-found-card">
+        <p class="mono code-404">404</p>
+        <div class="bilingual-grid">
+          <div lang="ar" dir="rtl" class="lang-block">
+            <h1>{dict.notFound.headingAr}</h1>
+            <p>{dict.notFound.bodyAr}</p>
+            <a class="btn btn-primary" href={buildPath('ar')}>{dict.notFound.homeAr}</a>
+          </div>
+          <div lang="en" dir="ltr" class="lang-block">
+            <h2>{dict.notFound.headingEn}</h2>
+            <p>{dict.notFound.bodyEn}</p>
+            <a class="btn btn-secondary" href={buildPath('en')}>{dict.notFound.homeEn}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-section {
+    padding-block: var(--space-16);
+  }
+
+  .not-found-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .code-404 {
+    font-size: var(--text-4xl);
+    color: var(--accent-text);
+    font-weight: var(--weight-semibold);
+  }
+
+  .bilingual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+  }
+
+  .lang-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .lang-block h1,
+  .lang-block h2 {
+    font-size: var(--text-2xl);
+  }
+
+  @media (max-width: 720px) {
+    .bilingual-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

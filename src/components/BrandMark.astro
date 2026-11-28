@@ -1,0 +1,41 @@
+---
+import { assetPath, type Lang } from '../i18n/utils';
+
+export interface Props {
+  lang?: Lang;
+  /** header: single-language wordmark. stacked: Latin over Arabic lockup. */
+  variant?: 'header' | 'stacked';
+  inverse?: boolean;
+  width?: number;
+  size?: number;
+}
+
+const { lang = 'ar', variant = 'header', inverse = false, width } = Astro.props;
+
+let src =
+  lang === 'ar'
+    ? inverse
+      ? '/images/logo-ar-inverse.png'
+      : '/images/logo-ar.png'
+    : inverse
+      ? '/images/logo-en-inverse.png'
+      : '/images/logo-en.png';
+let ratio = lang === 'ar' ? 708 / 171 : 707 / 162;
+let w = width ?? (lang === 'ar' ? 96 : 112);
+
+if (variant === 'stacked') {
+  src = inverse ? '/images/logo-stacked-inverse.png' : '/images/logo-stacked.png';
+  ratio = 708 / 372;
+  w = width ?? 160;
+}
+const h = Math.round(w / ratio);
+---
+
+<img class="brand-logo" src={assetPath(src)} alt="Basitix" width={w} height={h} decoding="async" />
+
+<style>
+  .brand-logo {
+    display: block;
+    height: auto;
+  }
+</style>

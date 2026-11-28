@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CoreBrainBlueprint from '../../../components/CoreBrainBlueprint.astro';
+import { NODES, type NodeDefinition } from '../../../content/nodes';
+import coresEn from '../../../content/cores.en.json';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.flatMap((lang) =>
+    NODES.map((node) => ({
+      params: { lang, slug: node.slug },
+      props: { node },
+    }))
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const { node } = Astro.props as { node: NodeDefinition };
+const dict = getDictionary(lang);
+const copy = node[lang];
+const pathname = buildPath(lang, `nodes/${node.slug}`);
+const coreName = coresEn.find((c) => c.id === node.core)?.name || node.core;
+const activeNodeCores = node.secondaryCore ? [node.core, node.secondaryCore] : [node.core];
+
+const title =
+  lang === 'ar'
+    ? `${copy.name} — عقدة بسيطكس (${coreName})`
+    : `${copy.name} — Basitix Node (${coreName})`;
+const description = `${copy.name}: ${copy.longDesc}`;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: dict.nodes.breadcrumb,
+      item: `${SITE_URL}${buildPath(lang, 'nodes')}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: copy.name,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description.slice(0, 158)}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container-narrow">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: dict.nodes.breadcrumb, href: buildPath(lang, 'nodes') },
+        { label: copy.name },
+      ]}
+    />
+
+    <article class="card glass-surface node-detail">
+      <div class="node-detail-top">
+        <div class="node-detail-copy">
+          <div class="node-badges">
+            <span class="badge is-active">{coreName}</span>
+            <span class="badge">{copy.platform}</span>
+          </div>
+
+          <h1>{copy.name}</h1>
+          <p class="lead">{copy.longDesc}</p>
+        </div>
+
+        <div class="node-blueprint-mini">
+          <CoreBrainBlueprint
+            activeCores={activeNodeCores}
+            showLabels={false}
+            ariaLabel={`${copy.name} — ${coreName}`}
+          />
+        </div>
+      </div>
+
+      <dl class="node-specs">
+        <div>
+          <dt>{dict.nodes.coreLabel}</dt>
+          <dd>{coreName}</dd>
+        </div>
+        <div>
+          <dt>{dict.nodes.platformLabel}</dt>
+          <dd>{copy.platform}</dd>
+        </div>
+        <div>
+          <dt>{dict.nodes.statusLabel}</dt>
+          <dd>{copy.availability}</dd>
+        </div>
+      </dl>
+
+      <ul class="use-cases">
+        {copy.useCases.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+
+      <div class="node-actions">
+        <a class="btn btn-primary" href={buildPath(lang, 'contact')}>
+          {dict.nodes.launchCta}
+        </a>
+        <a class="btn btn-secondary" href={buildPath(lang, `products/${node.relatedProduct}`)}>
+          Basitix {node.relatedProduct.toUpperCase()}
+        </a>
+        <a class="btn btn-ghost" href={buildPath(lang, 'nodes')}>
+          {dict.nodes.backToNodes}
+        </a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .node-detail {
+    margin-block: var(--space-6) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .node-detail-top {
+    display: grid;
+    grid-template-columns: 1.4fr 0.6fr;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .node-detail-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .node-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .node-detail h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .lead {
+    font-size: var(--text-base);
+  }
+
+  .node-blueprint-mini {
+    max-width: 220px;
+    margin-inline: auto;
+  }
+
+  .node-specs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-4);
+    background-color: var(--bg-subtle);
+    border-radius: var(--radius-btn);
+  }
+
+  .node-specs dt {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-bottom: var(--space-1);
+  }
+
+  .node-specs dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--text-primary);
+  }
+
+  .use-cases {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+  }
+
+  .node-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+
+  @media (max-width: 640px) {
+    .node-detail-top,
+    .node-specs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

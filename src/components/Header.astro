@@ -1,0 +1,249 @@
+---
+import BrandMark from './BrandMark.astro';
+import LangSwitch from './LangSwitch.astro';
+import { buildPath, getDictionary, type Lang } from '../i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  pathname: string;
+  darkMode?: boolean;
+}
+
+const { lang, pathname, darkMode = false } = Astro.props;
+const dict = getDictionary(lang);
+const home = buildPath(lang);
+const base = pathname === home ? '' : home;
+const openSourcePath = buildPath(lang, 'open-source');
+const docsPath = buildPath(lang, 'docs');
+const aboutPath = buildPath(lang, 'about');
+
+const navItems = [
+  { label: dict.nav.products, href: `${base}#products`, section: 'products', active: false },
+  {
+    label: dict.nav.openSource,
+    href: openSourcePath,
+    section: '',
+    active: pathname.startsWith(openSourcePath) || pathname.includes('/products/git'),
+  },
+  {
+    label: dict.nav.docs,
+    href: docsPath,
+    section: '',
+    active: pathname.startsWith(docsPath),
+  },
+  {
+    label: dict.nav.about,
+    href: aboutPath,
+    section: '',
+    active: pathname.startsWith(aboutPath),
+  },
+];
+---
+
+<header class="site-header" data-site-header>
+  <div class="container header-inner">
+    <a class="header-brand" href={home} aria-label="Basitix">
+      <BrandMark lang={lang} inverse={darkMode} />
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary">
+      <ul>
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class={item.active ? 'is-active' : undefined}
+              data-nav-section={item.section || undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <LangSwitch lang={lang} pathname={pathname} />
+      <a class="btn btn-primary header-cta" href={buildPath(lang, 'contact')}>
+        {dict.nav.bookDemo}
+      </a>
+      <button
+        type="button"
+        class="btn btn-ghost mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label={dict.nav.menuOpen}
+        data-mobile-menu-btn
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 8h16M4 16h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav-panel" class="mobile-nav-panel" hidden>
+    <div class="container">
+      <ul>
+        {navItems.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+        <li>
+          <a class="btn btn-primary mobile-cta" href={buildPath(lang, 'contact')}>
+            {dict.nav.bookDemo}
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 100;
+    height: var(--header-height);
+    background-color: var(--bg);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--duration-base) var(--ease),
+      background-color var(--duration-base) var(--ease);
+  }
+
+  .site-header[data-scrolled='true'] {
+    border-bottom-color: var(--border);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .header-brand {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .desktop-nav {
+    justify-self: center;
+  }
+
+  .desktop-nav ul {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .desktop-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  .desktop-nav a::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--space-3);
+    inset-block-end: 8px;
+    height: 2px;
+    background-color: var(--accent);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+
+  .desktop-nav a:hover {
+    color: var(--ink);
+  }
+
+  .desktop-nav a.is-active {
+    color: var(--ink);
+  }
+
+  .desktop-nav a.is-active::after {
+    opacity: 1;
+  }
+
+  .header-actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .header-cta {
+    height: 44px;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .mobile-nav-panel {
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding-block: var(--space-4);
+  }
+
+  .mobile-nav-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .mobile-nav-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: var(--weight-medium);
+  }
+
+  .mobile-nav-panel .mobile-cta {
+    justify-content: center;
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 960px) {
+    .header-inner {
+      grid-template-columns: 1fr auto;
+    }
+    .desktop-nav,
+    .header-cta {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+</style>

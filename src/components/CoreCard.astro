@@ -1,0 +1,72 @@
+---
+export interface Props {
+  id: string;
+  index: number;
+  name: string;
+  origin: string;
+  description: string;
+  trigger: string;
+  active?: boolean;
+}
+
+const { id, index, name, origin, description } = Astro.props;
+---
+
+<article class="core-row" data-core-card={id}>
+  <span class="core-index mono">0{index}</span>
+  <h3 class="core-name">{name}</h3>
+  <p class="core-desc">{description}</p>
+  <span class="core-origin">{origin}</span>
+</article>
+
+<style>
+  .core-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: baseline;
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  .core-row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .core-index {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .core-name {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+  }
+
+  html[lang='ar'] .core-name {
+    font-size: var(--fs-body);
+  }
+
+  .core-desc {
+    font-size: var(--fs-body);
+    color: var(--text-2);
+  }
+
+  .core-origin {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+    text-align: end;
+  }
+
+  @media (max-width: 767px) {
+    .core-row {
+      grid-template-columns: 32px 1fr;
+      gap: var(--space-1) var(--space-3);
+    }
+    .core-desc,
+    .core-origin {
+      grid-column: 2 / 3;
+      text-align: start;
+    }
+  }
+</style>

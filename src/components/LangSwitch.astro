@@ -1,0 +1,43 @@
+---
+import { getAlternateLang, getDictionary, switchLangPath, type Lang } from '../i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  pathname: string;
+}
+
+const { lang, pathname } = Astro.props;
+const dict = getDictionary(lang);
+const altLang = getAlternateLang(lang);
+const altHref = switchLangPath(pathname, altLang);
+---
+
+<a
+  class="lang-text-toggle"
+  href={altHref}
+  hreflang={altLang}
+  lang={altLang}
+  aria-label={dict.nav.switchLangLabel}
+>
+  {dict.nav.switchLang}
+</a>
+
+<style>
+  .lang-text-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-btn);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .lang-text-toggle:hover {
+    color: var(--text-primary);
+  }
+</style>

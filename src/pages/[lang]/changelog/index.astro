@@ -1,0 +1,26 @@
+---
+import EditorialList from '../../../components/EditorialList.astro';
+import { CHANGELOG_ENTRIES } from '../../../content/editorial';
+import { SUPPORTED_LANGS, type Lang } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const isAr = lang === 'ar';
+---
+
+<EditorialList
+  lang={lang}
+  section="changelog"
+  title={isAr ? 'سجل تحديثات بسيطكس (Basitix) — الإصدارات الجديدة' : 'Basitix Changelog — Product Updates & Releases'}
+  description={isAr
+    ? 'تابع أحدث التحديثات والإصدارات في منتجات وأنوية بسيطكس (Basitix).'
+    : 'Track verified releases and product updates across the Basitix platform and Cores.'}
+  heading={isAr ? 'سجل التحديثات' : 'Changelog'}
+  intro={isAr
+    ? 'توثيق زمني واضح للتحديثات المنشورة في موقع ومنتجات بسيطكس.'
+    : 'A chronological log of shipped updates across Basitix.'}
+  entries={CHANGELOG_ENTRIES}
+/>

@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const dict = getDictionary(lang);
+const pathname = buildPath(lang, 'privacy');
+const isAr = lang === 'ar';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: dict.footer.privacy,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={isAr ? 'سياسة الخصوصية — بسيطكس (Basitix)' : 'Privacy Policy — Basitix'}
+  description={isAr
+    ? 'مسودة سياسة الخصوصية لموقع بسيطكس (Basitix) — قيد المراجعة القانونية قبل النشر النهائي.'
+    : 'Privacy Policy placeholder for Basitix — pending legal review prior to public launch.'}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container-narrow">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: dict.footer.privacy },
+      ]}
+    />
+
+    <article class="card legal-doc">
+      <h1>{dict.footer.privacy}</h1>
+      <p class="legal-notice">
+        {isAr
+          ? '[TODO: legal review] هذه الصفحة مسودة أولية لسياسة الخصوصية الخاصة بشركة بسيطكس (Basitix). لا يجب نشر نص قانوني نهائي قبل المراجعة القانونية.'
+          : '[TODO: legal review] This page is a placeholder for the Basitix Privacy Policy. Do not publish final legal text until legal counsel has reviewed it.'}
+      </p>
+      <p>
+        {isAr
+          ? 'يلتزم موقع بسيطكس بعدم تشغيل أدوات تتبع خارجية قبل الموافقة، واستخدام تحليلات خالية من ملفات تعريف الارتباط، ومعالجة بيانات نموذج التواصل فقط للرد على استفساراتك.'
+          : 'Basitix does not load third-party trackers before consent, relies on cookieless analytics where enabled, and uses contact form submissions strictly to respond to inquiries.'}
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-doc {
+    margin-block: var(--space-6) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .legal-doc h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .legal-notice {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-orange-soft);
+    color: var(--text-primary);
+    font-weight: var(--weight-medium);
+  }
+</style>

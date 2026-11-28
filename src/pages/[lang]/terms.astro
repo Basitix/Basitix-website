@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const dict = getDictionary(lang);
+const pathname = buildPath(lang, 'terms');
+const isAr = lang === 'ar';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: dict.footer.terms,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={isAr ? 'الشروط والأحكام — بسيطكس (Basitix)' : 'Terms of Service — Basitix'}
+  description={isAr
+    ? 'مسودة الشروط والأحكام لموقع ومنتجات بسيطكس (Basitix) — قيد المراجعة القانونية قبل الإطلاق.'
+    : 'Terms of Service placeholder for Basitix — pending legal review prior to public launch.'}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container-narrow">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: dict.footer.terms },
+      ]}
+    />
+
+    <article class="card legal-doc">
+      <h1>{dict.footer.terms}</h1>
+      <p class="legal-notice">
+        {isAr
+          ? '[TODO: legal review] هذه الصفحة مسودة أولية للشروط والأحكام الخاصة بشركة بسيطكس (Basitix). يجب مراجعتها قانونيًا قبل الإطلاق العام.'
+          : '[TODO: legal review] This page is a placeholder for the Basitix Terms of Service. Do not publish final legal terms until legal counsel has reviewed them.'}
+      </p>
+      <p>
+        {isAr
+          ? 'للاستفسارات المتعلقة بالشروط التجارية أو استخدام منتجات بسيطكس، تواصل معنا عبر sief232mohamed@gmail.com أو الرقم 010208899551.'
+          : 'For questions about commercial agreements or Basitix product usage, contact sief232mohamed@gmail.com or 010208899551.'}
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-doc {
+    margin-block: var(--space-6) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .legal-doc h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .legal-notice {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-orange-soft);
+    color: var(--text-primary);
+    font-weight: var(--weight-medium);
+  }
+</style>

@@ -1,0 +1,4 @@
+# Enforce apex canonical host (301 permanent redirect)
+https://www.basitix.com/* https://basitix.com/:splat 301!
+http://www.basitix.com/* https://basitix.com/:splat 301!
+http://basitix.com/* https://basitix.com/:splat 301!

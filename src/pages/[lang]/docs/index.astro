@@ -1,0 +1,26 @@
+---
+import EditorialList from '../../../components/EditorialList.astro';
+import { DOCS_ENTRIES } from '../../../content/editorial';
+import { SUPPORTED_LANGS, type Lang } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const isAr = lang === 'ar';
+---
+
+<EditorialList
+  lang={lang}
+  section="docs"
+  title={isAr ? 'توثيق بسيطكس (Basitix) — الأدلة والبنية المعيارية' : 'Basitix Docs — Architecture & Product Guides'}
+  description={isAr
+    ? 'توثيق بسيطكس (Basitix): أدلة البنية المعيارية والأنوية السبع وتشغيل منتجات CRM وGit وPOS وPress.'
+    : 'Basitix documentation covering the seven modular Cores and setup guides for Basitix CRM, Git, POS, and Press.'}
+  heading={isAr ? 'توثيق بسيطكس' : 'Basitix Documentation'}
+  intro={isAr
+    ? 'أدلة واضحة ومباشرة لبنية الأنوية السبع واستخدام منتجات بسيطكس.'
+    : 'Concise guides covering the seven-Core architecture and Basitix products.'}
+  entries={DOCS_ENTRIES}
+/>

@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import NodeList from '../../../components/NodeList.astro';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const dict = getDictionary(lang);
+const pathname = buildPath(lang, 'nodes');
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: dict.nodes.breadcrumb,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={dict.nodes.indexTitle}
+  description={dict.nodes.indexDesc}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: dict.nodes.breadcrumb },
+      ]}
+    />
+
+    <header class="page-head">
+      <h1>{dict.nodes.h1}</h1>
+      <p>{dict.nodes.intro}</p>
+    </header>
+
+    <section class="nodes-section">
+      <NodeList lang={lang} showHeading={false} />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: var(--space-6) var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .page-head h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .page-head p {
+    max-width: 58ch;
+  }
+
+  .nodes-section {
+    padding-bottom: var(--space-12);
+  }
+</style>

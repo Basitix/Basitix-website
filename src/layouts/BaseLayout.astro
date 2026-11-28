@@ -1,0 +1,124 @@
+---
+import '@fontsource/lexend/400.css';
+import '@fontsource/lexend/500.css';
+import '@fontsource/lexend/600.css';
+import '@fontsource/readex-pro/400.css';
+import '@fontsource/readex-pro/500.css';
+import '@fontsource/readex-pro/600.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {
+  SITE_URL,
+  assetPath,
+  buildAbsoluteUrl,
+  getDictionary,
+  switchLangPath,
+  type Lang,
+} from '../i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  pathname: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  preloadImage?: {
+    href: string;
+    type?: string;
+  };
+  darkMode?: boolean;
+  noIndex?: boolean;
+  isNotFound?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  pathname,
+  jsonLd,
+  preloadImage,
+  darkMode = false,
+  noIndex = false,
+  isNotFound = false,
+} = Astro.props;
+
+const dict = getDictionary(lang);
+const canonicalUrl = buildAbsoluteUrl(pathname);
+const arUrl = buildAbsoluteUrl(switchLangPath(pathname, 'ar'));
+const enUrl = buildAbsoluteUrl(switchLangPath(pathname, 'en'));
+const ogImage = `${SITE_URL}/images/og-${lang}.png`;
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={lang} dir={dict.dir} data-theme={darkMode ? 'dark' : 'light'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+    {!isNotFound && (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang="ar" href={arUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={arUrl} />
+      </>
+    )}
+
+    {preloadImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={assetPath(preloadImage.href)}
+        type={preloadImage.type}
+        fetchpriority="high"
+      />
+    )}
+
+    <!-- Favicons (symbol only) -->
+    <link rel="icon" type="image/svg+xml" href={assetPath('/favicon.svg')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={assetPath('/favicon-32x32.png')} />
+    <link rel="icon" type="image/png" sizes="16x16" href={assetPath('/favicon-16x16.png')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={assetPath('/apple-touch-icon.png')} />
+    <link rel="manifest" href={assetPath('/site.webmanifest')} />
+    <meta name="theme-color" content={darkMode ? '#0A0A0A' : '#FFFFFF'} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Basitix" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={dict.locale} />
+    <meta property="og:locale:alternate" content={dict.altLocale} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{dict.skipToContent}</a>
+    <Header lang={lang} pathname={pathname} darkMode={darkMode} />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} pathname={pathname} />
+    <script type="module" src={assetPath('/scripts/site.js?v=6')}></script>
+  </body>
+</html>

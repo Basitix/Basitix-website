@@ -1,0 +1,20 @@
+---
+import EditorialArticle from '../../../components/EditorialArticle.astro';
+import { BLOG_ENTRIES, type EditorialEntry } from '../../../content/editorial';
+import { SUPPORTED_LANGS, getDictionary, type Lang } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.flatMap((lang) =>
+    BLOG_ENTRIES.map((entry) => ({
+      params: { lang, slug: entry.slug },
+      props: { entry },
+    }))
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const { entry } = Astro.props as { entry: EditorialEntry };
+const dict = getDictionary(lang);
+---
+
+<EditorialArticle lang={lang} section="blog" sectionLabel={dict.nav.blog} entry={entry} />

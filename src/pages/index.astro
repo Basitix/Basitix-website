@@ -1,0 +1,22 @@
+---
+import { buildAbsoluteUrl, buildPath } from '../i18n/utils';
+
+const arPath = buildPath('ar');
+const enPath = buildPath('en');
+const arCanonical = buildAbsoluteUrl(arPath);
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${arPath}`} />
+    <link rel="canonical" href={arCanonical} />
+    <title>بسيطكس — Basitix</title>
+  </head>
+  <body>
+    <p>
+      <a href={arPath}>بسيطكس (العربية)</a> · <a href={enPath}>Basitix (English)</a>
+    </p>
+  </body>
+</html>

@@ -1,0 +1,712 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandMark from '../../components/BrandMark.astro';
+import CoreBrainBlueprint from '../../components/CoreBrainBlueprint.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { MAIN_PRODUCTS, type CoreId } from '../../content/products';
+import { BRAIN_EXPLORER_REGIONS } from '../../content/brainExplorer';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const isAr = lang === 'ar';
+const dict = getDictionary(lang);
+const pathname = buildPath(lang);
+
+interface BrainFact {
+  core: CoreId;
+  coreLabel: string;
+  text: string;
+}
+
+const brainFacts: BrainFact[] = isAr
+  ? [
+      {
+        core: 'logic',
+        coreLabel: 'Logic Core',
+        text: 'يضم الدماغ البشري نحو 86 مليار خلية عصبية تعمل بالتوازي لمعالجة القرارات والأنماط.',
+      },
+      {
+        core: 'pulse',
+        coreLabel: 'Pulse Core',
+        text: 'تنتقل الإشارات العصبية بسرعة تتجاوز 100 متر في الثانية عبر الألياف المغلّفة.',
+      },
+      {
+        core: 'flow',
+        coreLabel: 'Flow Core',
+        text: 'يستهلك الدماغ نحو 20% من طاقة الجسم رغم أنه لا يشكّل سوى نحو 2% من وزنه.',
+      },
+      {
+        core: 'input',
+        coreLabel: 'Input Core',
+        text: 'لا يحتوي الدماغ نفسه على مستقبلات ألم، رغم أنه يفسّر كل إشارة ألم في الجسم.',
+      },
+      {
+        core: 'memory',
+        coreLabel: 'Memory Core',
+        text: 'يشكّل الماء نحو 75% من تكوين الدماغ، مما يحافظ على مرونة المسارات العصبية والاسترجاع.',
+      },
+    ]
+  : [
+      {
+        core: 'logic',
+        coreLabel: 'Logic Core',
+        text: 'About 86 billion neurons work in parallel to process decisions and patterns.',
+      },
+      {
+        core: 'pulse',
+        coreLabel: 'Pulse Core',
+        text: 'Nerve signals can travel at over 100 m/s along myelinated axons.',
+      },
+      {
+        core: 'flow',
+        coreLabel: 'Flow Core',
+        text: "Uses about 20% of the body's energy while making up only about 2% of its weight.",
+      },
+      {
+        core: 'input',
+        coreLabel: 'Input Core',
+        text: 'The brain itself has no pain receptors, even though it interprets every pain signal.',
+      },
+      {
+        core: 'memory',
+        coreLabel: 'Memory Core',
+        text: 'Roughly 75% of the brain is water, keeping neural pathways and recall responsive.',
+      },
+    ];
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Basitix',
+  alternateName: 'بسيطكس',
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon-512.png`,
+  sameAs: [
+    'https://github.com/Basitix',
+    'https://www.linkedin.com/company/basitix',
+    'https://x.com/basitix',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    email: 'sief232mohamed@gmail.com',
+    telephone: '010208899551',
+    availableLanguage: ['Arabic', 'English'],
+  },
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Basitix',
+  alternateName: 'بسيطكس',
+  url: `${SITE_URL}${pathname}`,
+  inLanguage: lang,
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={dict.home.title}
+  description={dict.home.description}
+  pathname={pathname}
+  jsonLd={[orgJsonLd, websiteJsonLd]}
+>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container grid-12 hero-grid">
+      <div class="hero-copy">
+        <p class="hero-descriptor">{dict.home.h1}</p>
+        <h1 id="hero-heading" class="hero-display">
+          <span class="hero-line">{dict.home.thesisLine1}</span>
+          <span class="hero-line">{dict.home.thesisLine2}</span>
+        </h1>
+        <p class="hero-sub">{dict.home.heroSub}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#products">{dict.home.ctaPrimary}</a>
+          <a class="btn btn-secondary" href={buildPath(lang, 'open-source')}>{dict.nav.openSource}</a>
+        </div>
+      </div>
+
+      <!-- Brain Facts Card with overlapping 2D brain breaking out of the frame -->
+      <div class="hero-facts-col">
+        <aside
+          class="facts-card"
+          data-brain-facts
+          aria-label={isAr ? 'حقائق عن الدماغ' : 'Brain facts'}
+        >
+          <div class="facts-brain-overlap" data-facts-brain aria-hidden="true">
+            <CoreBrainBlueprint activeCores={[brainFacts[0].core]} showLabels={false} />
+          </div>
+
+          <div class="facts-top">
+            <div class="facts-meta">
+              <span class="facts-counter mono" data-facts-counter>01/05</span>
+              <span class="facts-core-tag" data-facts-core>{brainFacts[0].coreLabel}</span>
+            </div>
+            <button
+              type="button"
+              class="facts-next-btn"
+              data-facts-next
+              aria-label={isAr ? 'الحقيقة التالية' : 'Next fact'}
+            >
+              <span class="dir-icon" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="facts-body" aria-live="polite">
+            {brainFacts.map((fact, idx) => (
+              <p
+                class={`fact-item ${idx === 0 ? 'is-active' : ''}`}
+                data-fact-item={idx}
+                data-fact-core={fact.core}
+                data-fact-core-label={fact.coreLabel}
+                aria-hidden={idx === 0 ? 'false' : 'true'}
+              >
+                {fact.text}
+              </p>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS SHOWCASE (POS, CRM, Sentry / Tabsit Center mobile app, Press) -->
+  <section id="products" class="band band-soft" aria-labelledby="products-heading">
+    <div class="container">
+      <header class="band-head" data-reveal>
+        <h2 id="products-heading">{dict.nav.products}</h2>
+        <p>{dict.footer.tagline}</p>
+      </header>
+      <div class="grid-12 products-grid">
+        {MAIN_PRODUCTS.map((product, idx) => (
+          <ProductCard product={product} lang={lang} index={idx} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE 2D BRAIN EXPLORER (3 columns: EN left, Brain center, AR right) -->
+  <section
+    class="band band-brain"
+    aria-label={isAr ? 'مستكشف الدماغ التفاعلي' : 'Interactive brain explorer'}
+  >
+    <div class="container">
+      <div class="explorer-grid" data-brain-explorer>
+        <!-- Left column: English panel (always LTR) -->
+        <div
+          class="explorer-panel explorer-panel-en"
+          lang="en"
+          dir="ltr"
+          aria-live="polite"
+        >
+          {BRAIN_EXPLORER_REGIONS.map((region, idx) => (
+            <article
+              class={`explorer-slide ${idx === 0 ? 'is-active' : ''}`}
+              data-explorer-slide={region.id}
+              aria-hidden={idx === 0 ? 'false' : 'true'}
+            >
+              <span class="explorer-core-tag">{region.en.coreName}</span>
+              <h3>{region.en.regionName}</h3>
+              <p class="explorer-body">{region.en.body}</p>
+              <p class="explorer-core-line">{region.en.coreLine}</p>
+            </article>
+          ))}
+        </div>
+
+        <!-- Center column: 2D Brain + Chip row + Hint -->
+        <div class="explorer-center">
+          <div class="explorer-brain-wrap" data-explorer-brain>
+            <CoreBrainBlueprint
+              activeCores={[BRAIN_EXPLORER_REGIONS[0].id]}
+              showLabels={false}
+              ariaLabel="Interactive 7-region brain network"
+            />
+          </div>
+
+          <div
+            class="explorer-chips"
+            role="group"
+            aria-label={isAr ? 'اختر نواة' : 'Select a Core'}
+          >
+            {BRAIN_EXPLORER_REGIONS.map((region, idx) => (
+              <button
+                type="button"
+                class={`explorer-chip ${idx === 0 ? 'is-selected' : ''}`}
+                data-explorer-chip={region.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {region.chipLabel}
+              </button>
+            ))}
+          </div>
+
+          <p class="explorer-hint">Hover or tap a region · مرّر المؤشر على أي منطقة</p>
+        </div>
+
+        <!-- Right column: Arabic panel (always RTL) -->
+        <div
+          class="explorer-panel explorer-panel-ar"
+          lang="ar"
+          dir="rtl"
+          aria-live="polite"
+        >
+          {BRAIN_EXPLORER_REGIONS.map((region, idx) => (
+            <article
+              class={`explorer-slide ${idx === 0 ? 'is-active' : ''}`}
+              data-explorer-slide={region.id}
+              aria-hidden={idx === 0 ? 'false' : 'true'}
+            >
+              <span class="explorer-core-tag">{region.ar.coreName}</span>
+              <h3>{region.ar.regionName}</h3>
+              <p class="explorer-body">{region.ar.body}</p>
+              <p class="explorer-core-line">{region.ar.coreLine}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT BAND (the single inverse band) -->
+  <section class="band band-inverse" aria-labelledby="contact-heading">
+    <div class="container contact-inner" data-reveal>
+      <div class="contact-copy">
+        <BrandMark lang={lang} variant="stacked" inverse width={140} />
+        <h2 id="contact-heading">{dict.home.ctaSecondary}</h2>
+        <p>{dict.home.heroSub}</p>
+      </div>
+      <a class="btn btn-inverse" href={buildPath(lang, 'contact')}>{dict.nav.bookDemo}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: calc(var(--header-height) + var(--space-16)) var(--section-pad-desktop);
+    background-color: var(--bg);
+  }
+
+  .hero-grid {
+    align-items: center;
+  }
+
+  .hero-copy {
+    grid-column: span 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .hero-descriptor {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .hero-display {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+
+  html[lang='ar'] .hero-display {
+    font-size: var(--fs-display-ar);
+    line-height: var(--lh-display-ar);
+    letter-spacing: 0;
+    max-width: 16ch;
+  }
+
+  .hero-line {
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: var(--fs-body);
+    max-width: 48ch;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  /* Brain Facts Card */
+  .hero-facts-col {
+    grid-column: span 6;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--space-10);
+  }
+
+  .facts-card {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--bg-fact-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 136px var(--space-6) var(--space-6);
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Overlapping 2D brain breaks cleanly out of the top-end corner of the card */
+  .facts-brain-overlap {
+    position: absolute;
+    inset-block-start: -56px;
+    inset-inline-end: -24px;
+    width: 248px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .facts-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .facts-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .facts-counter {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    color: var(--accent);
+  }
+
+  .facts-core-tag {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .facts-next-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+    cursor: pointer;
+    font-size: var(--fs-body);
+    transition:
+      border-color var(--duration-fast) var(--ease),
+      color var(--duration-fast) var(--ease);
+  }
+
+  .facts-next-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--accent);
+  }
+
+  .facts-body {
+    position: relative;
+    min-height: 92px;
+  }
+
+  .fact-item {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    font-size: var(--fs-body);
+    color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease);
+  }
+
+  .fact-item.is-active {
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Alternating bands */
+  .band {
+    padding-block: var(--section-pad-desktop);
+    background-color: var(--bg);
+  }
+
+  .band-soft {
+    background-color: var(--bg-soft);
+  }
+
+  .band-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-10);
+  }
+
+  .products-grid {
+    gap: var(--grid-gap);
+  }
+
+  /* Interactive 2D Brain Explorer (3 columns: EN left, Brain center, AR right) */
+  .band-brain {
+    padding-block: var(--section-pad-desktop);
+    background-color: var(--bg);
+  }
+
+  .explorer-grid {
+    direction: ltr;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .explorer-panel {
+    position: relative;
+    padding: var(--space-6);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    min-height: 256px;
+    display: grid;
+  }
+
+  .explorer-panel-en {
+    font-family: var(--font-sans);
+    text-align: left;
+  }
+
+  .explorer-panel-ar {
+    font-family: var(--font-arabic);
+    text-align: right;
+  }
+
+  .explorer-slide {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease),
+      transform var(--duration-base) var(--ease);
+  }
+
+  .explorer-slide.is-active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .explorer-core-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-badge);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .explorer-slide h3 {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    color: var(--ink);
+  }
+
+  .explorer-panel-ar .explorer-slide h3 {
+    font-size: var(--fs-h3-ar);
+    line-height: var(--lh-h3-ar);
+  }
+
+  .explorer-body {
+    font-size: var(--fs-small);
+    line-height: var(--lh-body);
+    color: var(--text-2);
+    flex: 1;
+  }
+
+  .explorer-panel-ar .explorer-body {
+    line-height: var(--lh-body-ar);
+  }
+
+  .explorer-core-line {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
+    color: var(--ink);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  .explorer-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .explorer-brain-wrap {
+    width: 100%;
+    max-width: 420px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .explorer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .explorer-chip {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-badge);
+    padding-inline: var(--space-4);
+    min-height: 44px;
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
+    color: var(--text-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast) var(--ease),
+      border-color var(--duration-fast) var(--ease),
+      background-color var(--duration-fast) var(--ease);
+  }
+
+  .explorer-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .explorer-chip.is-selected {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--inverse-text);
+  }
+
+  .explorer-hint {
+    font-size: var(--text-2xs);
+    color: var(--text-muted);
+    text-align: center;
+    max-width: none;
+  }
+
+  @media (max-width: 859px) {
+    .explorer-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .explorer-center {
+      order: 1;
+    }
+
+    .explorer-panel-en {
+      order: 2;
+      min-height: 0;
+    }
+
+    .explorer-panel-ar {
+      order: 3;
+      min-height: 0;
+    }
+  }
+
+  .band-inverse {
+    background-color: var(--inverse-bg);
+  }
+
+  .band-inverse h2 {
+    color: var(--inverse-text);
+  }
+
+  .band-inverse p {
+    color: var(--inverse-muted);
+  }
+
+  .contact-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .contact-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 52ch;
+  }
+
+  @media (max-width: 1024px) {
+    .hero-copy,
+    .hero-facts-col {
+      grid-column: 1 / -1;
+    }
+
+    .hero-facts-col {
+      justify-content: flex-start;
+      padding-top: var(--space-12);
+    }
+
+    .facts-brain-overlap {
+      inset-inline-end: -12px;
+      width: 220px;
+    }
+
+    .band {
+      padding-block: var(--section-pad-tablet);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      padding-block: calc(var(--header-height) + var(--space-10)) var(--section-pad-mobile);
+    }
+
+    .facts-card {
+      padding: 120px var(--space-4) var(--space-4);
+    }
+
+    .facts-brain-overlap {
+      inset-block-start: -44px;
+      inset-inline-end: 8px;
+      width: 184px;
+    }
+
+    .band {
+      padding-block: var(--section-pad-mobile);
+    }
+  }
+</style>

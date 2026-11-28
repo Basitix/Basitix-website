@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { EditorialEntry } from '../content/editorial';
+import {
+  SITE_URL,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  section: 'docs' | 'blog' | 'changelog';
+  sectionLabel: string;
+  entry: EditorialEntry;
+}
+
+const { lang, section, sectionLabel, entry } = Astro.props;
+const dict = getDictionary(lang);
+const copy = entry[lang];
+const pathname = buildPath(lang, `${section}/${entry.slug}`);
+const backLabel = lang === 'ar' ? `العودة إلى ${sectionLabel}` : `Back to ${sectionLabel}`;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: sectionLabel,
+      item: `${SITE_URL}${buildPath(lang, section)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: copy.title,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${copy.title} — Basitix`}
+  description={copy.metaDescription}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container-narrow">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: sectionLabel, href: buildPath(lang, section) },
+        { label: copy.title },
+      ]}
+    />
+
+    <article class="card article-body">
+      <time class="mono entry-date" datetime={entry.date}>{entry.date}</time>
+      <h1>{copy.title}</h1>
+      <p class="article-summary">{copy.summary}</p>
+      <div class="article-prose">
+        {copy.body.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+      <div class="article-footer">
+        <a class="btn btn-secondary" href={buildPath(lang, section)}>{backLabel}</a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-body {
+    margin-block: var(--space-6) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .entry-date {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .article-body h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .article-summary {
+    font-size: var(--text-lg);
+    color: var(--text-primary);
+  }
+
+  .article-prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .article-footer {
+    padding-top: var(--space-4);
+  }
+</style>

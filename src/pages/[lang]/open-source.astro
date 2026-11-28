@@ -1,0 +1,367 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { OPEN_SOURCE_PRODUCTS } from '../../content/products';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  assetPath,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const isAr = lang === 'ar';
+const dict = getDictionary(lang);
+const pathname = buildPath(lang, 'open-source');
+const gitProduct = OPEN_SOURCE_PRODUCTS[0];
+const gitCopy = gitProduct[lang];
+
+const account = {
+  username: 'Basitix',
+  displayName: isAr ? 'بسيطكس · Basitix' : 'Basitix',
+  bio: isAr
+    ? 'نبني أدوات برمجية محلية الأولوية ومفتوحة المصدر وسريعة للفرق العربية والعالمية.'
+    : 'Building fast, local-first, dependable open-source developer tools.',
+  githubUrl: 'https://github.com/Basitix',
+  repoUrl: 'https://github.com/Basitix/basit-git',
+};
+
+const pageTitle = isAr
+  ? 'المصادر المفتوحة — Basitix Git وحساب المطوّر'
+  : 'Open Source — Basitix Git & Developer Account';
+const pageDesc = isAr
+  ? 'مشاريع بسيطكس مفتوحة المصدر وعلى رأسها Basitix Git (Basit Git) مع حساب GitHub الرسمي.'
+  : 'Basitix open-source software featuring Basitix Git (Basit Git) and the maintainer GitHub profile.';
+
+const collectionJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitle,
+  description: pageDesc,
+  url: buildAbsoluteUrl(pathname),
+  inLanguage: lang,
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'Basitix',
+    url: SITE_URL,
+  },
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={pageTitle}
+  description={pageDesc}
+  pathname={pathname}
+  jsonLd={collectionJsonLd}
+  darkMode={true}
+>
+  <section class="os-hero" aria-labelledby="os-heading">
+    <div class="container os-hero-inner">
+      <span class="os-eyebrow">{isAr ? 'المصادر المفتوحة · الوضع الداكن' : 'Open Source · Dark Mode'}</span>
+      <h1 id="os-heading">{isAr ? 'برمجيات مفتوحة المصدر من بسيطكس' : 'Open-source tools from Basitix'}</h1>
+      <p class="os-lead">
+        {isAr
+          ? 'هنا نشارك أدواتنا المفتوحة للمطوّرين، بدءًا من Basit Git (Basitix Git) لبناء واستضافة المستودعات بسرعة واستقلالية.'
+          : 'Our open-source work for developers, led by Basit Git (Basitix Git) for fast, local-first repositories and isolated workspaces.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- GitHub Account Profile Card -->
+  <section class="os-section" aria-labelledby="account-heading">
+    <div class="container">
+      <div class="account-card">
+        <div class="account-identity">
+          <div class="account-avatar" aria-hidden="true">
+            <span>BX</span>
+          </div>
+          <div class="account-meta">
+            <h2 id="account-heading">{account.displayName}</h2>
+            <p class="account-handle mono">@{account.username}</p>
+            <p class="account-bio">{account.bio}</p>
+          </div>
+        </div>
+
+        <div class="account-actions">
+          <a
+            class="btn btn-primary"
+            href={account.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {isAr ? 'زيارة حساب GitHub' : 'View GitHub Profile'}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Open Source Project: Basit Git (Basitix Git) -->
+  <section class="os-section os-repo-section" aria-labelledby="basit-git-heading">
+    <div class="container">
+      <header class="os-section-head">
+        <h2 id="basit-git-heading">{isAr ? 'المستودع الرئيسي' : 'Featured Repository'}</h2>
+      </header>
+
+      <article class="repo-card">
+        <div class="repo-grid">
+          <div class="repo-copy">
+            <div class="repo-badges">
+              <span class="os-badge os-badge-accent">Open Source</span>
+              <span class="os-badge">MIT</span>
+              <span class="os-badge mono">{account.username}/basit-git</span>
+            </div>
+
+            <h3>Basit Git <span class="repo-alias">({gitCopy.name})</span></h3>
+            <p class="repo-tagline">{gitCopy.tagline}</p>
+
+            <ul class="repo-features">
+              {gitCopy.features.map((feat) => (
+                <li>
+                  <strong>{feat.title}</strong>
+                  <span>{feat.detail}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="repo-actions">
+              <a
+                class="btn btn-primary"
+                href={account.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {isAr ? 'افتح المستودع على GitHub' : 'View Repository on GitHub'}
+              </a>
+              <a class="btn btn-secondary" href={buildPath(lang, 'products/git')}>
+                {dict.home.exploreProduct} {gitCopy.name}
+              </a>
+            </div>
+          </div>
+
+          <div class="repo-media">
+            <img
+              src={assetPath(gitProduct.previewImage)}
+              alt={gitCopy.imageAlt}
+              width="960"
+              height="600"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .os-hero {
+    padding-block: calc(var(--header-height) + var(--space-16)) var(--space-12);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .os-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .os-eyebrow {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
+    color: var(--accent);
+  }
+
+  .os-lead {
+    font-size: var(--fs-body);
+    color: var(--text-2);
+    max-width: 56ch;
+  }
+
+  .os-section {
+    padding-block: var(--space-12);
+  }
+
+  .os-repo-section {
+    padding-bottom: var(--section-pad-desktop);
+  }
+
+  .os-section-head {
+    margin-bottom: var(--space-6);
+  }
+
+  .account-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .account-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    flex: 1 1 360px;
+  }
+
+  .account-avatar {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-h3);
+    font-weight: var(--weight-semibold);
+    color: var(--ink);
+  }
+
+  .account-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .account-meta h2 {
+    font-size: var(--fs-h3);
+  }
+
+  .account-handle {
+    font-size: var(--fs-small);
+    color: var(--accent);
+  }
+
+  .account-bio {
+    font-size: var(--fs-small);
+    color: var(--text-2);
+    margin-top: var(--space-1);
+  }
+
+  .repo-card {
+    padding: var(--space-8);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .repo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .repo-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .repo-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .os-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-badge);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-medium);
+    background-color: var(--surface-raised);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+
+  .os-badge-accent {
+    background-color: var(--accent-soft);
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  .repo-alias {
+    font-weight: var(--weight-regular);
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+  }
+
+  .repo-tagline {
+    color: var(--text-2);
+  }
+
+  .repo-features {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-4);
+  }
+
+  .repo-features li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .repo-features strong {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    color: var(--ink);
+  }
+
+  .repo-features span {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .repo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .repo-media {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-frame);
+    overflow: hidden;
+    background-color: var(--bg);
+  }
+
+  .repo-media img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .repo-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .repo-card {
+      padding: var(--space-5);
+    }
+  }
+</style>

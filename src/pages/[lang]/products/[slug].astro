@@ -1,0 +1,370 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { PRODUCTS, type ProductDefinition } from '../../../content/products';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  assetPath,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.flatMap((lang) =>
+    PRODUCTS.map((product) => ({
+      params: { lang, slug: product.slug },
+      props: { product },
+    }))
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const { product } = Astro.props as { product: ProductDefinition };
+const dict = getDictionary(lang);
+const copy = product[lang];
+const pathname = buildPath(lang, `products/${product.slug}`);
+
+const softwareJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: copy.name,
+  applicationCategory: product.applicationCategory,
+  operatingSystem: product.operatingSystem,
+  description: copy.metaDescription,
+  url: buildAbsoluteUrl(pathname),
+  brand: {
+    '@type': 'Brand',
+    name: 'Basitix',
+  },
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: copy.faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: copy.name,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.title}
+  description={copy.metaDescription}
+  pathname={pathname}
+  jsonLd={[softwareJsonLd, faqJsonLd, breadcrumbJsonLd]}
+  preloadImage={{ href: product.previewImage, type: 'image/webp' }}
+  darkMode={Boolean(product.openSource)}
+>
+  <div class="container">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        {
+          label: product.openSource ? dict.nav.openSource : dict.products.breadcrumb,
+          href: product.openSource ? buildPath(lang, 'open-source') : `${buildPath(lang)}#products`,
+        },
+        { label: copy.name },
+      ]}
+    />
+  </div>
+
+  <section class="product-hero">
+    <div class="container product-hero-grid">
+      <div class="product-hero-copy">
+        <span class="badge">{copy.category}</span>
+        <h1>{copy.name}</h1>
+        <p class="product-lead">{copy.tagline}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={buildPath(lang, 'contact')}>{dict.products.ctaButton}</a>
+          <a class="btn btn-secondary" href={buildPath(lang, `docs/${product.docsSlug}`)}>
+            {dict.home.productDocs}
+          </a>
+        </div>
+      </div>
+
+      <div class="product-hero-media glass-surface">
+        <img
+          src={assetPath(product.previewImage)}
+          alt={copy.imageAlt}
+          width="960"
+          height="600"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="product-section">
+    <div class="container-narrow prose-stack">
+      <h2>{dict.products.overview}</h2>
+      {copy.overview.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </section>
+
+  <section class="product-section">
+    <div class="container">
+      <h2>{dict.products.keyFeatures}</h2>
+      <div class="features-grid">
+        {copy.features.map((feat) => (
+          <article class="card glass-surface feature-card">
+            <h3>{feat.title}</h3>
+            <p>{feat.detail}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {copy.specs.length > 0 && (
+    <section class="product-section">
+      <div class="container-narrow">
+        <h2>{lang === 'ar' ? 'المواصفات التقنية' : 'Technical specifications'}</h2>
+        <dl class="specs-list">
+          {copy.specs.map((spec) => (
+            <div class="spec-row">
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class="product-section">
+    <div class="container-narrow">
+      <h2>{dict.products.faqHeading}</h2>
+      <div class="faq-list">
+        {copy.faqs.map((item) => (
+          <details class="card glass-surface faq-item" open>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="product-section">
+    <div class="container-narrow">
+      <div class="card glass-surface cta-panel">
+        <h2>{dict.products.ctaHeading}</h2>
+        <p>{dict.products.ctaSub}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={buildPath(lang, 'contact')}>{dict.products.ctaButton}</a>
+          <a class="btn btn-secondary" href={buildPath(lang)}>{dict.products.backHome}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .product-hero {
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .product-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: var(--space-10);
+    align-items: center;
+  }
+
+  .product-hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .product-hero-copy h1 {
+    font-size: var(--text-4xl);
+  }
+
+  .product-lead {
+    font-size: var(--text-lg);
+    max-width: 48ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .product-hero-media {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .product-section {
+    padding-block: var(--space-12);
+  }
+
+  .product-section h2 {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-6);
+  }
+
+  .prose-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .prose-stack p {
+    font-size: var(--text-base);
+  }
+
+  .features-grid,
+  .related-nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .feature-card,
+  .related-node-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .feature-card h3,
+  .related-node-card h3 {
+    font-size: var(--text-lg);
+  }
+
+  .cores-architecture-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .blueprint-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+  }
+
+  .cores-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .core-mini {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .core-mini-origin {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .specs-list {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.42fr) 1fr;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+
+  .spec-row dt {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    color: var(--ink);
+  }
+
+  .spec-row dd {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--text-2);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+    list-style: none;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .faq-item p {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .cta-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  @media (max-width: 960px) {
+    .product-hero-grid,
+    .cores-architecture-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .features-grid,
+    .related-nodes-grid,
+    .cores-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

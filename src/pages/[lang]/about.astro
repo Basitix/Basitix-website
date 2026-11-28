@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import {
+  SITE_URL,
+  SUPPORTED_LANGS,
+  buildAbsoluteUrl,
+  buildPath,
+  getDictionary,
+  type Lang,
+} from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const dict = getDictionary(lang);
+const pathname = buildPath(lang, 'about');
+
+const isAr = lang === 'ar';
+const title = isAr
+  ? 'عن بسيطكس (Basitix) — رسالتنا وبنيتنا المعيارية'
+  : 'About Basitix — Our Mission and Shared Core Architecture';
+const description = isAr
+  ? 'تعرّف على بسيطكس (Basitix): شركة برمجيات تبني CRM وGit وPOS وPress على بنية مشتركة من سبع أنوية معيارية.'
+  : 'Learn about Basitix, a software company building CRM, Git, POS, and Press on one shared architecture of seven modular Cores.';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: dict.brandName,
+      item: `${SITE_URL}${buildPath(lang)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: dict.nav.about,
+      item: buildAbsoluteUrl(pathname),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  pathname={pathname}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="container-narrow">
+    <Breadcrumbs
+      items={[
+        { label: dict.brandName, href: buildPath(lang) },
+        { label: dict.nav.about },
+      ]}
+    />
+
+    <article class="about-content">
+      <h1>{isAr ? 'عن بسيطكس (Basitix)' : 'About Basitix'}</h1>
+
+      <section class="card">
+        <h2>{isAr ? 'رسالتنا' : 'Our mission'}</h2>
+        <p>
+          {isAr
+            ? 'تبني بسيطكس (Basitix) برمجيات تشغيلية واضحة وسريعة للفرق والمتاجر والمطورين. بدل تشتيت الجهد بين أدوات متفرقة غير مترابطة، نعتمد على بنية معيارية واحدة من سبع أنوية تشغّل Basitix CRM وBasitix Git وBasitix POS وBasitix Press.'
+            : 'Basitix builds calm, dependable operational software for teams, retail stores, and engineers. Rather than fragmenting effort across disconnected tools, we build on one shared architecture of seven modular Cores powering Basitix CRM, Basitix Git, Basitix POS, and Basitix Press.'}
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>{isAr ? 'تاريخ الشركة والفريق' : 'Company history & team'}</h2>
+        <p>
+          {isAr
+            ? '[TODO: إضافة القصة الحقيقية لتأسيس بسيطكس وأسماء أعضاء الفريق بعد موافقتهم قبل الإطلاق.]'
+            : '[TODO: Add verified Basitix company founding history and consented team bios before launch.]'}
+        </p>
+      </section>
+
+      <div class="about-cta">
+        <a class="btn btn-primary" href={buildPath(lang, 'contact')}>
+          {dict.nav.contact}
+        </a>
+        <a class="btn btn-secondary" href={buildPath(lang)}>
+          {dict.products.backHome}
+        </a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-content {
+    padding-block: var(--space-6) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .about-content h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .about-content h2 {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .about-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

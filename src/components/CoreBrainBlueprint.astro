@@ -1,0 +1,508 @@
+---
+import type { CoreId } from '../content/products';
+
+export interface Props {
+  activeCores?: CoreId[];
+  showLabels?: boolean;
+  ariaLabel?: string;
+}
+
+const {
+  activeCores = ['logic'],
+  showLabels = true,
+  ariaLabel = 'Basitix 7-Core Neural Blueprint',
+} = Astro.props;
+
+interface RegionGeometry {
+  id: CoreId;
+  label: string;
+  labelPos: [number, number];
+  nodes: [number, number, boolean][];
+  facets: number[][];
+  edges: [number, number, boolean][];
+}
+
+// Derived directly from CoreViaTechnolgies.md §6.2 SIDE_BLUEPRINT, with Hippocampus (Memory Core) inner limbic region
+const REGIONS: RegionGeometry[] = [
+  {
+    id: 'logic',
+    label: 'Logic',
+    labelPos: [198, 44],
+    nodes: [
+      [142, 30, false],
+      [178, 38, false],
+      [206, 64, false],
+      [210, 96, false],
+      [186, 118, false],
+      [150, 108, false],
+      [146, 72, false],
+      [176, 76, true],
+    ],
+    facets: [
+      [0, 1, 7],
+      [1, 2, 7],
+      [2, 3, 7],
+      [3, 4, 7],
+      [4, 5, 7],
+      [5, 6, 7],
+      [6, 0, 7],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 4, false],
+      [4, 5, false],
+      [5, 6, false],
+      [6, 0, false],
+      [0, 7, true],
+      [1, 7, false],
+      [2, 7, true],
+      [3, 7, false],
+      [4, 7, true],
+      [5, 7, false],
+      [6, 7, true],
+    ],
+  },
+  {
+    id: 'input',
+    label: 'Input',
+    labelPos: [112, 16],
+    nodes: [
+      [84, 34, false],
+      [114, 24, false],
+      [140, 30, false],
+      [142, 70, false],
+      [112, 82, false],
+      [82, 72, false],
+      [112, 54, true],
+    ],
+    facets: [
+      [0, 1, 6],
+      [1, 2, 6],
+      [2, 3, 6],
+      [3, 4, 6],
+      [4, 5, 6],
+      [5, 0, 6],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 4, false],
+      [4, 5, false],
+      [5, 0, false],
+      [0, 6, true],
+      [1, 6, false],
+      [2, 6, true],
+      [3, 6, false],
+      [4, 6, true],
+      [5, 6, false],
+    ],
+  },
+  {
+    id: 'canvas',
+    label: 'Canvas',
+    labelPos: [26, 62],
+    nodes: [
+      [52, 54, false],
+      [80, 36, false],
+      [78, 74, false],
+      [72, 112, false],
+      [40, 108, false],
+      [32, 80, false],
+      [58, 82, true],
+    ],
+    facets: [
+      [0, 1, 6],
+      [1, 2, 6],
+      [2, 3, 6],
+      [3, 4, 6],
+      [4, 5, 6],
+      [5, 0, 6],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 4, false],
+      [4, 5, false],
+      [5, 0, false],
+      [0, 6, true],
+      [1, 6, false],
+      [2, 6, true],
+      [3, 6, false],
+      [4, 6, true],
+      [5, 6, false],
+    ],
+  },
+  {
+    id: 'memory',
+    label: 'Memory',
+    labelPos: [148, 92],
+    nodes: [
+      [114, 82, false],
+      [144, 74, false],
+      [148, 104, false],
+      [120, 108, false],
+      [131, 92, true],
+    ],
+    facets: [
+      [0, 1, 4],
+      [1, 2, 4],
+      [2, 3, 4],
+      [3, 0, 4],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 0, false],
+      [0, 4, true],
+      [1, 4, false],
+      [2, 4, true],
+      [3, 4, false],
+    ],
+  },
+  {
+    id: 'comms',
+    label: 'Comms',
+    labelPos: [152, 144],
+    nodes: [
+      [82, 78, false],
+      [114, 86, false],
+      [146, 112, false],
+      [136, 134, false],
+      [98, 132, false],
+      [76, 114, false],
+      [112, 110, true],
+    ],
+    facets: [
+      [0, 1, 6],
+      [1, 2, 6],
+      [2, 3, 6],
+      [3, 4, 6],
+      [4, 5, 6],
+      [5, 0, 6],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 4, false],
+      [4, 5, false],
+      [5, 0, false],
+      [0, 6, true],
+      [1, 6, false],
+      [2, 6, true],
+      [3, 6, false],
+      [4, 6, true],
+      [5, 6, false],
+    ],
+  },
+  {
+    id: 'flow',
+    label: 'Flow',
+    labelPos: [36, 158],
+    nodes: [
+      [46, 116, false],
+      [76, 118, false],
+      [90, 138, false],
+      [74, 156, false],
+      [46, 148, false],
+      [66, 136, true],
+    ],
+    facets: [
+      [0, 1, 5],
+      [1, 2, 5],
+      [2, 3, 5],
+      [3, 4, 5],
+      [4, 0, 5],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 4, false],
+      [4, 0, false],
+      [0, 5, true],
+      [1, 5, false],
+      [2, 5, true],
+      [3, 5, false],
+      [4, 5, true],
+    ],
+  },
+  {
+    id: 'pulse',
+    label: 'Pulse',
+    labelPos: [122, 194],
+    nodes: [
+      [98, 138, false],
+      [122, 138, false],
+      [116, 164, true],
+      [108, 186, false],
+      [92, 184, false],
+      [96, 160, false],
+    ],
+    facets: [
+      [0, 1, 2, 5],
+      [5, 2, 3, 4],
+    ],
+    edges: [
+      [0, 1, false],
+      [1, 2, false],
+      [2, 3, false],
+      [3, 4, false],
+      [4, 5, false],
+      [5, 0, false],
+      [5, 2, false],
+      [0, 2, true],
+      [5, 3, true],
+    ],
+  },
+];
+
+const BRIDGES: [CoreId, [number, number], CoreId, [number, number]][] = [
+  ['logic',  [146, 72],  'input',  [142, 70]],
+  ['logic',  [146, 72],  'memory', [144, 74]],
+  ['logic',  [150, 108], 'comms',  [146, 112]],
+  ['input',  [112, 82],  'memory', [114, 82]],
+  ['input',  [82, 72],   'canvas', [78, 74]],
+  ['input',  [112, 82],  'comms',  [114, 86]],
+  ['memory', [131, 92],  'comms',  [112, 110]],
+  ['comms',  [76, 114],  'canvas', [72, 112]],
+  ['canvas', [58, 82],   'flow',   [66, 136]],
+  ['comms',  [98, 132],  'flow',   [90, 138]],
+  ['comms',  [112, 110], 'pulse',  [116, 164]],
+  ['flow',   [74, 156],  'pulse',  [96, 160]],
+];
+---
+
+<svg
+  viewBox="0 0 240 205"
+  width="360"
+  height="308"
+  class="cb-svg"
+  role="img"
+  aria-label={ariaLabel}
+>
+  <g class="cb-bridges-layer">
+    {BRIDGES.map(([fromKey, p1, toKey, p2]) => {
+      const d = `M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]}`;
+      const isBothActive = activeCores.includes(fromKey) && activeCores.includes(toKey);
+      return (
+        <g
+          class={`cb-bridge ${isBothActive ? 'is-active' : ''}`}
+          data-bridge={`${fromKey}-${toKey}`}
+          data-bridge-from={fromKey}
+          data-bridge-to={toKey}
+        >
+          <path class="cb-bridge-line" d={d} />
+          <path class="cb-bridge-pulse" d={d} />
+        </g>
+      );
+    })}
+  </g>
+
+  {REGIONS.map((region) => {
+    const isActive = activeCores.includes(region.id);
+    const hubNode = region.nodes.find((n) => n[2]) || region.nodes[0];
+    const perimeterNodes =
+      region.id === 'pulse'
+        ? region.nodes
+        : region.nodes.filter((n) => !n[2]);
+    const polygonStr = perimeterNodes.map(([x, y]) => `${x},${y}`).join(' ');
+    return (
+      <g
+        class={`cb-region engine-node ${isActive ? 'is-active' : ''}`}
+        data-region={region.id}
+        data-engine-node={region.id}
+        data-polygon={polygonStr}
+        data-hub-x={hubNode[0]}
+        data-hub-y={hubNode[1]}
+      >
+        {region.facets.map((idxs) => {
+          const pts = idxs.map((i) => `${region.nodes[i][0]},${region.nodes[i][1]}`).join(' ');
+          return <polygon class="cb-facet" points={pts} />;
+        })}
+
+        {region.edges.map(([i, j, isSecondary]) => {
+          const a = region.nodes[i];
+          const b = region.nodes[j];
+          return (
+            <line
+              class={isSecondary ? 'cb-edge cb-edge-secondary' : 'cb-edge'}
+              x1={a[0]}
+              y1={a[1]}
+              x2={b[0]}
+              y2={b[1]}
+            />
+          );
+        })}
+
+        {region.nodes.map(([x, y, isHub]) => (
+          <circle
+            class={isHub ? 'cb-node cb-node-hub' : 'cb-node cb-node-sat'}
+            cx={x}
+            cy={y}
+            r={isHub ? 3.4 : 2.1}
+            data-base-r={isHub ? 3.4 : 2.1}
+          />
+        ))}
+
+        {showLabels && (
+          <text
+            x={region.labelPos[0]}
+            y={region.labelPos[1]}
+            text-anchor="middle"
+            class="cb-region-label"
+          >
+            {region.label}
+          </text>
+        )}
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .cb-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+    direction: ltr;
+  }
+
+  .cb-edge-secondary {
+    opacity: 0.42;
+  }
+
+  .cb-node-sat {
+    opacity: 0.65;
+  }
+
+  .cb-bridge-line {
+    fill: none;
+    stroke: var(--cb-bridge);
+    stroke-width: 1px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    transition: stroke var(--duration-fast) var(--ease-standard);
+  }
+
+  .cb-bridge.is-active .cb-bridge-line {
+    stroke: var(--accent);
+  }
+
+  .cb-bridge-pulse {
+    fill: none;
+    stroke: var(--accent-highlight);
+    stroke-width: 1.8px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 28 110;
+    stroke-dashoffset: 28;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cb-bridge.pulse-forward .cb-bridge-pulse {
+    animation: cb-synaptic-forward var(--duration-synapse) var(--ease-standard) forwards;
+  }
+
+  .cb-bridge.pulse-reverse .cb-bridge-pulse {
+    animation: cb-synaptic-reverse var(--duration-synapse) var(--ease-standard) forwards;
+  }
+
+  @keyframes cb-synaptic-forward {
+    0% {
+      stroke-dashoffset: 28;
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    82% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: -102;
+      opacity: 0;
+    }
+  }
+
+  @keyframes cb-synaptic-reverse {
+    0% {
+      stroke-dashoffset: -102;
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    82% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 28;
+      opacity: 0;
+    }
+  }
+
+  .cb-region {
+    transition:
+      filter var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .cb-facet {
+    fill: transparent;
+    stroke: none;
+    transition: fill var(--duration-fast) var(--ease-standard);
+  }
+
+  .cb-edge {
+    stroke: var(--cb-stroke);
+    stroke-width: 1px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    transition: stroke var(--duration-fast) var(--ease-standard);
+  }
+
+  .cb-node {
+    fill: var(--cb-node);
+    vector-effect: non-scaling-stroke;
+    transition: fill var(--duration-fast) var(--ease-standard);
+  }
+
+  .cb-region-label {
+    fill: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 7.5px;
+    font-weight: var(--weight-medium);
+    transition: fill var(--duration-fast) var(--ease-standard);
+  }
+
+  .cb-region.is-active .cb-facet {
+    fill: var(--accent);
+    fill-opacity: 0.11;
+  }
+
+  .cb-region.is-active .cb-edge {
+    stroke: var(--accent);
+  }
+
+  .cb-region.is-active .cb-node {
+    fill: var(--accent);
+  }
+
+  .cb-region.is-active .cb-node-hub {
+    fill: var(--accent-highlight);
+  }
+
+  .cb-region.is-active .cb-region-label {
+    fill: var(--text-primary);
+    font-weight: var(--weight-semibold);
+  }
+</style>
